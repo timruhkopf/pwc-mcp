@@ -4,7 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from src.api_bundestag import BundestagAPI
-from src.mcp_bundestagsserver import MCPBundestagServer
+from src.mcp_server_bundestag import MCPBundestagServer
 
 from tempfile import TemporaryFile
 
