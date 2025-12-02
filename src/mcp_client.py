@@ -292,39 +292,6 @@ async def interactive_mode():
         await client.close()
 
 
-async def example_usage():
-    """Demonstrate programmatic usage"""
-    print("Running example queries...\n")
-
-    client = BundestagMCPClient()
-
-    try:
-        await client.connect()
-
-        # Example 1: Get faction distribution
-        print("\n" + "=" * 60)
-        print("Example 1: Faction Distribution")
-        print("=" * 60)
-        response1 = await client.chat(
-            "Wie ist die Fraktionsverteilung in der 20. Wahlperiode?"
-        )
-        print(response1)
-
-        # Example 2: Search politician
-        print("\n" + "=" * 60)
-        print("Example 2: Search Politician")
-        print("=" * 60)
-        response2 = await client.chat(
-            "Find information about politicians named Steffen in the 20th electoral period"
-        )
-        print(response2)
-
-    except Exception as e:
-        print(f"\nError: {e}\n")
-
-    finally:
-        await client.close()
-
 def main():
     load_dotenv()
     asyncio.run(interactive_mode())
@@ -332,13 +299,6 @@ def main():
 
 
 if __name__ == "__main__":
-    import sys
-
     load_dotenv()
 
-    if len(sys.argv) > 1 and sys.argv[1] == "example":
-        # Run examples
-        asyncio.run(example_usage())
-    else:
-        # Interactive mode
-        asyncio.run(interactive_mode())
+    asyncio.run(interactive_mode())
