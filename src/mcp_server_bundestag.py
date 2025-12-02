@@ -46,6 +46,9 @@ class MCPBundestagServer:
         @self.server.list_tools()
         async def list_tools() -> list[Tool]:
             """List available MCP tools"""
+
+            # TODO: refactor this into a resource type ( since we only have read access without
+            #  side effects )
             return [
                 Tool(
                     name="get_faction_distribution",
