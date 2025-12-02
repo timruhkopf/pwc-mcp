@@ -10,8 +10,7 @@ from tempfile import TemporaryFile
 
 load_dotenv()
 
-
-async def debug_api():
+async def test_api():
     """Test the BundestagAPI directly"""
     print("=" * 60)
     print("Testing BundestagAPI")
@@ -49,35 +48,6 @@ async def debug_api():
     return faction_data
 
 
-async def debug_mcp_handlers():
-    """Test MCP server handlers without starting the server"""
-    print("\n" + "=" * 60)
-    print("Testing MCP Server Handlers")
-    print("=" * 60)
-
-    server = MCPBundestagServer()
-
-    # Test faction distribution handler
-    print("\n1. Testing faction distribution handler...")
-    args = {
-        "wahlperiode": 20,
-        "limit": 50,
-        "save_file": True
-    }
-    result = await server._handle_faction_distribution(args)
-    print(f"   Result type: {type(result)}")
-    print(f"   Content preview: {result[0].text[:200]}...")
-
-    # Test search politician handler
-    print("\n2. Testing search politician handler...")
-    args = {
-        "name": "Steffen",
-        "wahlperiode": 20
-    }
-    result = await server._handle_search_politician(args)
-    print(f"   Result: {result[0].text[:300]}...")
-
-    # Path(__file__).parent.joinpath("data").rmdir()
 
 
 if __name__ == "__main__":
@@ -86,7 +56,6 @@ if __name__ == "__main__":
     load_dotenv()
 
     # Run tests
-    asyncio.run(debug_api())
-    asyncio.run(debug_mcp_handlers())
+    asyncio.run(test_api())
 
     print("\nAll debug tests completed!")
