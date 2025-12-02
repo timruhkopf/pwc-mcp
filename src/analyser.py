@@ -21,14 +21,41 @@ DIP_API_BASE = "https://search.dip.bundestag.de/api/v1"
 OUTPUT_DIR = Path("output")
 OUTPUT_DIR.mkdir(exist_ok=True)
 
+TEMPLATE_FRACTION_ANALYSIS = """Analysiere die folgende Fraktionsverteilung im deutschen Bundestag (Wahlperiode {wahlperiode}):
+
+Gesamtzahl der Politiker: {total_politicians}
+
+Fraktionsverteilung:
+{distribution_text}
+
+Erstelle eine prägnante Analyse dieser Verteilung in 4-5 Sätzen auf Deutsch. Betone Mehrheitsverhältnisse und auffällige Verteilungen."""
+
 
 class DIPParliamentAnalyzer:
     """Main analyzer class implementing MCP tools"""
 
-    def __init__(self, groq_api_key: str = None, dip_api_key: str = None):
+    def __init__(
+            self,
+            groq_api_key: str = None,
+            dip_api_key: str = None,
+            **kwargs
+    ):
+        """
+        Initialize analyzer with API keys and model parameters
+
+        :param groq_api_key: Create your Groq account at https://groq.com/ and get an API key
+        :param dip_api_key: Get a free DIP API key at https://dip.bundestag.de/api-key
+        :param kwargs: Model hyperparameters for Groq API calls. Check out the Groq model docs for options.
+        """
         self.groq_api_key = groq_api_key or os.getenv("GROQ_API_KEY")
         self.groq_client = Groq(api_key=self.groq_api_key) if self.groq_api_key else None
         self.dip_api_key = dip_api_key or os.getenv("DIP_API_KEY")
+        self.model_params = {
+            'model': "groq/compound-mini",
+            'temperature': 0.7,
+            'max_tokens': 600
+        }
+        self.model_params.update(kwargs)
 
     def fetch_politicians_data(self, wahlperiode: int = 20) -> Dict[str, Any]:
         """
@@ -56,7 +83,6 @@ class DIPParliamentAnalyzer:
             if self.dip_api_key:
                 headers.update({
                     "Authorization": f"APIKey {self.dip_api_key}",
-                    # "X-API-Key": self.dip_api_key
                 })
                 logger.debug("Using configured DIP API key for request (key not logged).")
 
@@ -196,14 +222,11 @@ class DIPParliamentAnalyzer:
                 for f in processed_data['fraction_distribution']
             ])
 
-            prompt = f"""Analysiere die folgende Fraktionsverteilung im deutschen Bundestag (Wahlperiode {processed_data.get('wahlperiode', 20)}):
-
-Gesamtzahl der Politiker: {processed_data['total_politicians']}
-
-Fraktionsverteilung:
-{distribution_text}
-
-Erstelle eine prägnante Analyse dieser Verteilung in 4-5 Sätzen auf Deutsch. Betone Mehrheitsverhältnisse und auffällige Verteilungen."""
+            prompt = TEMPLATE_FRACTION_ANALYSIS.format(
+                wahlperiode=processed_data.get("wahlperiode"),
+                total_politicians=processed_data["total_politicians"],
+                distribution_text=distribution_text,
+            )
 
             # Call Groq API
             chat_completion = self.groq_client.chat.completions.create(
@@ -217,9 +240,8 @@ Erstelle eine prägnante Analyse dieser Verteilung in 4-5 Sätzen auf Deutsch. B
                         "content": prompt
                     }
                 ],
-                model="groq/compound-mini",
-                temperature=0.7,
-                max_tokens=600
+                # oohhh look a set of hyperparameters :)
+                **self.model_params
             )
 
             analysis = chat_completion.choices[0].message.content
